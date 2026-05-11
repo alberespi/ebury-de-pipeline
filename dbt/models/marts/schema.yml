@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: dim_products
+    description: "Dimension table — one row per unique product"
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        tests:
+          - not_null
+
+  - name: fact_transactions
+    description: "Fact table — one row per transaction with clean types and a derived total_amount"
+    columns:
+      - name: transaction_id
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+
+  - name: data_quality_log
+    description: "One row per data quality issue detected in the raw data"
+    columns:
+      - name: transaction_id
+        tests:
+          - not_null
+      - name: issue_type
+        tests:
+          - not_null

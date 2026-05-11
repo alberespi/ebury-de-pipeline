@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw data loaded directly from customer_transactions.csv without any transformation"
+    tables:
+      - name: customer_transactions
+        description: "One row per transaction as received from the source file"
+
+models:
+  - name: stg_transactions
+    description: >
+      Cleaned and standardised transactions. All type coercions, date format
+      normalisations and text-value replacements happen here. Data quality
+      flags (_flag_*) are carried forward so issues can be logged downstream.
+    columns:
+      - name: transaction_id
+        description: "Unique transaction identifier (T-prefix stripped and cast to integer)"
+        tests:
+          - unique
+          - not_null
+
+      - name: transaction_date
+        description: "Transaction date normalised to ISO 8601 (YYYY-MM-DD)"
+        tests:
+          - not_null
+
+      - name: product_id
+        description: "Product identifier (P-prefix stripped and cast to integer)"
+        tests:
+          - not_null
+
+      - name: product_name
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Product A', 'Product B', 'Product C', 'Product D', 'Product E']

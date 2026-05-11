@@ -1,0 +1,12 @@
+ebury_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host:     "{{ env_var('EBURY_DB_HOST', 'postgres') }}"
+      user:     "{{ env_var('EBURY_DB_USER', 'ebury') }}"
+      password: "{{ env_var('EBURY_DB_PASSWORD', 'ebury') }}"
+      port:     "{{ env_var('EBURY_DB_PORT', '5432') | int }}"
+      dbname:   "{{ env_var('EBURY_DB_NAME', 'ebury_db') }}"
+      schema: marts
+      threads: 4

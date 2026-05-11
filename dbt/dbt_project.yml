@@ -1,0 +1,26 @@
+name: 'ebury_pipeline'
+version: '1.0.0'
+config-version: 2
+
+profile: 'ebury_pipeline'
+
+model-paths: ["models"]
+test-paths:  ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  ebury_pipeline:
+    staging:
+      +schema: staging
+      +materialized: view        # Views: lightweight, always reflect latest raw data
+    marts:
+      +schema: marts
+      +materialized: table       # Tables: persisted, fast to query downstream
+    aggregations:
+      +schema: marts
+      +materialized: table
