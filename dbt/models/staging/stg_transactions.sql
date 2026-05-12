@@ -52,8 +52,8 @@ cleaned AS (
 
         product_name,
 
-        -- quantity: empty strings → NULL, valid strings → integer
-        NULLIF(quantity, '')::INTEGER                                       AS quantity,
+        -- quantity: comes as "1.0" float string → cast via FLOAT to avoid parse error
+        NULLIF(quantity, '')::FLOAT::INTEGER                                AS quantity,
 
         -- price: non-numeric values (e.g. "Two Hundred") → NULL
         CASE

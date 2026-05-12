@@ -21,7 +21,8 @@ logger = logging.getLogger(__name__)
 
 # ── Paths inside the container (set by docker-compose volumes) ───────────────
 
-DBT_DIR      = "/opt/airflow/dbt"
+DBT_DIR       = "/opt/airflow/dbt"
+DBT_BIN       = "/home/airflow/.local/bin/dbt"
 INGEST_SCRIPT = "/opt/airflow/scripts/ingest.py"
 
 # ── Failure callback: logs context so issues are traceable in Airflow UI ─────
@@ -41,7 +42,7 @@ def _on_failure(context: dict) -> None:
 DEFAULT_ARGS = {
     "owner": "ebury",
     "retries": 2,                        # retry up to 2 times on failure
-    "retry_delay": timedelta(minutes=5), # wait 5 min between retries
+    "retry_delay": timedelta(seconds=60), # wait 60s between retries
     "email_on_failure": False,
     "email_on_retry": False,
     "on_failure_callback": _on_failure,
@@ -97,9 +98,11 @@ Loads `customer_transactions.csv` into `raw.customer_transactions`.
     dbt_run = BashOperator(
         task_id="dbt_run",
         bash_command=(
-            f"dbt run "
+            f"{DBT_BIN} run "
             f"--project-dir {DBT_DIR} "
-            f"--profiles-dir {DBT_DIR}"
+            f"--profiles-dir {DBT_DIR} "
+            f"--target-path /tmp/dbt_target "
+            f"--log-path /tmp/dbt_logs"
         ),
         doc_md="""
 ### dbt run
@@ -125,9 +128,11 @@ Executes all models in dependency order:
     dbt_test = BashOperator(
         task_id="dbt_test",
         bash_command=(
-            f"dbt test "
+            f"{DBT_BIN} test "
             f"--project-dir {DBT_DIR} "
-            f"--profiles-dir {DBT_DIR}"
+            f"--profiles-dir {DBT_DIR} "
+            f"--target-path /tmp/dbt_target "
+            f"--log-path /tmp/dbt_logs"
         ),
         doc_md="""
 ### dbt test
